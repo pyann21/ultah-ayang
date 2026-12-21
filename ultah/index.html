@@ -1148,19 +1148,19 @@
       </div>
     </section>
 
-    <!-- HALAMAN 5: BRANKAS TANGGAL JADIAN -->
+    <!-- HALAMAN 5: BRANKAS TANGGAL PERTAMA KENAL -->
     <section class="page" id="page-5">
       <div class="card">
         <div class="slide-sticker-wrap">
           <div class="slide-photo" data-slide-photo="4">🗄️</div>
         </div>
-        <h2>🗄️ 5. Brankas Tanggal Jadian</h2>
-        <p class="sub">Masukkan 4 digit kode tanggal jadian kita (format <b>DDMM</b>) untuk membuka kue ulang tahun!</p>
+        <h2>🗄️ 5. Brankas Tanggal Pertama Kenal</h2>
+        <p class="sub">Masukkan 4 digit kode tanggal pertama kali kita kenal (format <b>DDMM</b>) untuk membuka kue ulang tahun!</p>
         <div class="safe-display" id="safe-display">____</div>
         <div class="numpad" id="numpad"></div>
         <button class="btn btn-hint" onclick="toggleHint('hint-5')">💡 Lihat Petunjuk</button>
         <div class="hint-box" id="hint-5">
-          Tanggal dan bulan pertama kali kita resmi jadian (2 digit tanggal + 2 digit bulan).
+          Tanggal dan bulan pertama kali kita kenalan (2 digit tanggal + 2 digit bulan).
         </div>
       </div>
     </section>
@@ -1270,23 +1270,23 @@
        DATA PRIBADI (Cukup ubah bagian ini saja!)
        ===================================================================== */
     const DATA = {
-      nama: "Salma Nadia Zulfa SAYANGGGGG", // GANTI dengan nama pacar Anda
+      nama: "Salma", // GANTI dengan nama pacar Anda
       umur: 20, // GANTI dengan umur pacar Anda sekarang
       foto: "foto.jpg", // GANTI dengan nama file foto puzzle (simpan satu folder dengan index.html)
       fotoSlide: [ // GANTI foto pendamping di setiap kuis/slide (1–5 kuis, ke-6 halaman kue)
-        "bunga1.jpeg",
-        "bunga2.jpeg",
-        "bunga3.jpeg",
-        "bunga4.jpeg",
-        "bb2.jpg",
-        "bb1.jpg"
+        "slide1.jpg",
+        "slide2.jpg",
+        "slide3.jpg",
+        "slide4.jpg",
+        "slide5.jpg",
+        "slide6.jpg"
       ],
       musik: "musik.mp3", // GANTI dengan nama file musik mp3 Anda (simpan satu folder dengan index.html)
       polaroid: [ // GANTI nama file foto & tulisan caption polaroid (bisa ditambah/dikurangi sesuka hati)
-        { file: "pantai1.jpg", caption: "First time ke pantaiii ❤️" },
-        { file: "bb3.jpg", caption: "Kalemnya ituloh sayanggg ✨" },
-        { file: "bb4.jpg", caption: "Siap membantai kehidupan 😁" },
-        { file: "tidur.jpeg", caption: "Pulesnya sayangg xixixi 🥰" }
+        { file: "polaroid1.jpg", caption: "Momen favoritku ❤️" },
+        { file: "polaroid2.jpg", caption: "Senyum terindah ✨" },
+        { file: "polaroid3.jpg", caption: "Jalan-jalan seru ☕" },
+        { file: "polaroid4.jpg", caption: "Selamanya bareng 🥰" }
       ],
       kuis: {
         pertanyaan: "Di mana tempat pertama kali kita ngobrol santai berdua?", // GANTI pertanyaan kuis
@@ -1295,7 +1295,7 @@
         petunjuk: "Kata kamu modus biar bisa liat kamu terus mwehehehe😁?" // GANTI petunjuk kuis
       },
       kataRahasia: "SAYANG", // GANTI kata rahasia (huruf A-Z saja, tanpa spasi)
-      tanggalJadian: "1302", // GANTI tanggal jadian format DDMM (contoh: 14 Februari -> "1402")
+      tanggalJadian: "1302", // GANTI tanggal pertama kenal format DDMM (contoh: 13 Februari -> "1302")
       surat: `Selamat ulang tahun yang ke-20, Sayangku, CIntaku, Duniakuuuuuu😘😘😘! ☕❤️\n\nTerima kasih sudah selalu jadi alasan senyumku setiap hari. Semoga di umur yang baru ini, semua mimpimu pelan-pelan tercapai, selalu sehat, dan selalu bahagia.\n\nAyo kita rayakan bareng! Aku tunggu pilihan tempat jalan-jalanmu di bawah ini ya.`, // GANTI isi surat cinta
       pesanRahasia: "Wah, kamu teliti juga ya sayang mwehehe bisa nemuin 3 rahasia tersembunyi di Kafe Kenangan! Sebagai bonus, kamu berhak minta 1 keinginan apa pun hari ini! 🥰", // GANTI pesan rahasia Easter Egg
       tempatJalanJalan: [ // GANTI daftar tempat jalan-jalan
@@ -1675,7 +1675,7 @@
             showToast("Brankas terbuka! Waktunya tiup lilin 🎂");
             setTimeout(() => goToPage(6), 800);
           } else {
-            showToast("Kode salah, ingat tanggal jadian kita (DDMM)!");
+            showToast("Kode salah, ingat tanggal pertama kita kenal (DDMM)!");
             safeInput = "";
             updateSafeDisplay();
           }
@@ -1693,11 +1693,20 @@
     let candlesOut = false;
     let micStream = null;
     let micChecking = false;
+    let wasMusicPlayingBeforeMic = false;
 
     async function startMicBlow() {
       if (candlesOut) return;
       const status = document.getElementById("mic-status");
       try {
+        // Jeda musik sementara agar suara speaker tidak memicu mikrofon otomatis
+        wasMusicPlayingBeforeMic = !bgMusic.paused;
+        if (wasMusicPlayingBeforeMic) {
+          bgMusic.pause();
+          musicToggle.classList.remove("playing");
+          musicToggle.textContent = "🎵";
+        }
+
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const analyser = audioCtx.createAnalyser();
@@ -1706,18 +1715,30 @@
         analyser.fftSize = 256;
         const dataArr = new Uint8Array(analyser.frequencyBinCount);
         micChecking = true;
-        status.textContent = "Mikrofon aktif! Tiup ke arah layar HP ya 💨";
+        status.textContent = "Musik dijeda sebentar. Tiup ke arah mikrofon HP ya 💨";
         document.getElementById("mic-btn").style.display = "none";
 
+        let blowFrames = 0;
+        const startTime = Date.now();
         function detectBlow() {
           if (!micChecking || candlesOut) return;
+          // Abaikan 0.5 detik pertama saat mikrofon baru menyala
+          if (Date.now() - startTime < 500) {
+            requestAnimationFrame(detectBlow);
+            return;
+          }
           analyser.getByteFrequencyData(dataArr);
           let sum = 0;
           for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
           const avg = sum / dataArr.length;
-          if (avg > 48) {
-            blowOutCandles();
-            return;
+          if (avg > 62) {
+            blowFrames++;
+            if (blowFrames >= 12) {
+              blowOutCandles();
+              return;
+            }
+          } else {
+            blowFrames = 0;
           }
           requestAnimationFrame(detectBlow);
         }
@@ -1733,6 +1754,13 @@
       micChecking = false;
       if (micStream) {
         micStream.getTracks().forEach(t => t.stop());
+      }
+      // Putar kembali musik setelah lilin berhasil ditiup
+      if (wasMusicPlayingBeforeMic && musicAvailable) {
+        bgMusic.play().then(() => {
+          musicToggle.classList.add("playing");
+          musicToggle.textContent = "🎶";
+        }).catch(() => {});
       }
       document.querySelectorAll(".candle").forEach(c => c.classList.add("out"));
       document.getElementById("mic-status").textContent = "Yeay! Semoga semua harapanmu terkabul ✨";
